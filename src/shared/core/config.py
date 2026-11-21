@@ -9,7 +9,7 @@ load_dotenv()
 def _require(name: str) -> str:
     value = os.getenv(name)
     if not value:
-        raise RuntimeError(f'환경변수 {name} 미설정 오류')
+        raise RuntimeError(f'환경변수 {name}가 설정되지 않았습니다.')
     return value
 
 

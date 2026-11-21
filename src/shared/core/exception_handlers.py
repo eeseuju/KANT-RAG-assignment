@@ -37,7 +37,7 @@ def register_exception_handlers(app: FastAPI) -> None:
             422,
             APIResponse.fail(
                 code='REQUEST_VALIDATION_ERROR',
-                message='요청 입력값 검증에 실패했습니다.',
+                message='요청 입력값 검증 실패.',
                 errors=errors_map,
             ),
         )

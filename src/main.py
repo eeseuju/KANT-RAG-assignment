@@ -7,6 +7,8 @@ from shared.core.exception_handlers import register_exception_handlers
 from shared.core.logger import get_logger
 from shared.core.vector_store import get_vector_store
 
+from chatbot.router import router as chatbot_router
+
 
 logger = get_logger('app.main')
 
@@ -51,10 +53,11 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title='엔터프라이즈 RAG 통합 API',
-    description='1) 사내 규정 챗봇 / 2) 하이브리드 상품 추천 / 3) RAGAS 평가 시스템',
+    description='A. 사내 규정 챗봇 / B. 하이브리드 상품 추천 / C. RAGAS 평가 시스템',
     version='1.0.0',
     lifespan=lifespan,
 )
 
 
 register_exception_handlers(app)
+app.include_router(chatbot_router)
