@@ -5,8 +5,7 @@ from shared.core.schemas import APIResponse
 from recommend.catalog_loader import sync_korean_products
 from recommend.schemas import CatalogSyncRequest, HybridSearchRequest, PersonalizedRecommendRequest
 from recommend.hybrid_rrf import hybrid_rrf_search
-from recommend.query_rewriter import rewrite_query_from_activity
-from recommend.reranker import rerank_and_compress_candidates
+from recommend.pipeline import run_personalized_pipeline
 
 
 router = APIRouter(prefix='/v1/recommend', tags=['고객 활동 로그 기반 하이브리드 상품 추천'])
@@ -51,24 +50,7 @@ def hybrid_search_endpoint(req: HybridSearchRequest):
 # 활동 로그 기반 질의 변환 -> 하이브리드 검색 -> 리랭킹으로 개인화 추천
 @router.post('/personalized', response_model=APIResponse[dict])
 def personalized_recommend_endpoint(req: PersonalizedRecommendRequest):
-    rewritten = rewrite_query_from_activity(req.user_request, req.activity_log)
-
-    # 파생 모델이 많아 후보를 넉넉히(top_k의 3배) 가져와 리랭커가 대조하게 함
-    candidates = hybrid_rrf_search(
-        keyword_query=rewritten.keyword_query,
-        semantic_query=rewritten.semantic_query,
-        top_k=req.top_k * 3,
-        category=req.activity_log.preferred_category,
-        max_budget=req.activity_log.max_budget,
-    )
-
-    recommendations = rerank_and_compress_candidates(
-        user_request=req.user_request,
-        intent_summary=rewritten.intent_summary,
-        hybrid_candidates=candidates,
-        top_k=req.top_k,
-        activity_log=req.activity_log,
-    )
+    rewritten, candidates, recommendations = run_personalized_pipeline(req.user_request, req.activity_log, req.top_k)
 
     return APIResponse.ok(
         data={
