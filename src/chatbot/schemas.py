@@ -40,3 +40,17 @@ class IndexDocumentRequest(BaseModel):
         if self.chunk_overlap >= self.chunk_size:
             raise ValueError('chunk_overlap은 chunk_size보다 작아야 합니다.')
         return self
+    
+
+# 규정 챗봇 질의 요청
+class ChatbotAskRequest(BaseModel):
+    question: str = Field(default='재택근무 코어타임은 몇 시부터 몇 시까지인가요?', min_length=1)
+    department: str | None = Field(default='인사팀', description='부서 필터. 비우거나 null이면 전체 부서에서 검색')
+    top_k: int = Field(default=4, ge=1, le=10)
+    score_threshold: float = Field(default=0.35, ge=0.0, le=1.0)
+
+
+# LLM 구조화 출력 전용 응답 스키마
+class CitedAnswerOutput(BaseModel):
+    answer: str = Field(description='제공된 문맥만을 근거로 작성된 답변 (문장 끝에 [1], [2] 인용 표기)')
+    cited_numbers: list[int] = Field(default_factory=list, description='실제 인용한 문맥 번호 배열')
