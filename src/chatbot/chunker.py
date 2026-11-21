@@ -1,9 +1,12 @@
+import hashlib
 from pathlib import Path
 from langchain_community.document_loaders import PyPDFLoader, TextLoader
 from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 from shared.core.exceptions import BadRequestException, NotFoundException
+
+from chatbot.schemas import PolicyMetadata
 
 
 # 서버를 src 폴더에서 띄우므로 data는 src/data를 가리킨다
@@ -51,3 +54,29 @@ def preview_chunking(file_path: str, small_size: int, large_size: int, overlap: 
         }
 
     return result
+
+
+# 청크 본문의 SHA-256 해시 (증분 인덱싱에서 변경 여부를 판별하는 키)
+def compute_sha256(text: str) -> str:
+    return hashlib.sha256(text.encode('utf-8')).hexdigest()
+
+
+# 문서를 청킹하고 표준 메타데이터(문서ID/부서/페이지/순번/해시)를 붙여 반환
+def split_and_enrich(file_path: str, doc_id: str, department: str, chunk_size: int, chunk_overlap: int) -> list[Document]:
+    chunks = _split(load_document(file_path), chunk_size, chunk_overlap)
+    enriched: list[Document] = []
+
+    for idx, chunk in enumerate(chunks):
+        text = chunk.page_content.strip()
+        if not text:
+            continue
+        meta = PolicyMetadata(
+            doc_id=doc_id,
+            department=department,
+            page=chunk.metadata.get('page', 0) + 1,  # PDF 페이지는 0부터 시작, 텍스트는 page가 없어 1
+            chunk_index=idx,
+            content_hash=compute_sha256(text),
+        )
+        enriched.append(Document(page_content=text, metadata=meta.model_dump()))
+
+    return enriched
