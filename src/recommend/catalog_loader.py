@@ -10,6 +10,7 @@ from shared.core.logger import get_logger
 from shared.core.vector_store import get_raw_db_connection, get_vector_store
 
 from recommend.schemas import KoreanProductMetadata
+from recommend.bm25_retriever import clear_bm25_cache
 
 
 logger = get_logger(__name__)
@@ -92,6 +93,7 @@ def sync_korean_products(file_path: str = 'data/korean_products.json', batch_siz
         for start in range(0, len(new_docs), batch_size):
             batch = new_docs[start:start + batch_size]
             store.add_documents(batch, ids=[d.metadata['product_id'] for d in batch])
+            clear_bm25_cache()
             logger.info('상품 카탈로그 배치 적재 진행: %d / %d건 완료', start + len(batch), len(new_docs))
 
     logger.info('카탈로그 동기화 완료: 신규 %d건, 스킵 %d건', len(new_docs), skipped_count)
