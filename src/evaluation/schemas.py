@@ -13,3 +13,12 @@ class EvalQAItem(BaseModel):
     category: str | None = Field(default=None, description='카테고리')
     max_budget: int | None = Field(default=None, description='최대 예산(원)')
     activity_keywords: list[str] = Field(default_factory=list, description='가상 고객의 최근 검색어')
+
+
+# 단일 파이프라인 평가 요청
+class RunEvaluationRequest(BaseModel):
+    pipeline_mode: Literal['vector_only', 'hybrid_rerank'] = Field(
+        default='hybrid_rerank',
+        description='평가할 파이프라인 (vector_only: 벡터 검색만 / hybrid_rerank: 하이브리드 + 리랭킹)',
+    )
+    top_k: int = Field(default=3, ge=1, le=5, description='검색·추천 상위 개수')
