@@ -22,3 +22,14 @@ class RunEvaluationRequest(BaseModel):
         description='평가할 파이프라인 (vector_only: 벡터 검색만 / hybrid_rerank: 하이브리드 + 리랭킹)',
     )
     top_k: int = Field(default=3, ge=1, le=5, description='검색·추천 상위 개수')
+    failure_threshold: float = Field(default=0.7, ge=0, le=1, description='이 점수 미만이면 해당 지표를 실패로 진단')
+
+
+# 회귀 비교 요청 (vector_only vs hybrid_rerank를 같은 평가셋으로 비교)
+class RegressionCompareRequest(BaseModel):
+    top_k: int = Field(default=3, ge=1, le=5, description='검색·추천 상위 개수')
+    failure_threshold: float = Field(default=0.7, ge=0, le=1, description='이 점수 미만이면 해당 지표를 실패로 진단')
+    generation_tolerance: float = Field(
+        default=0.25, ge=0, le=1,
+        description='생성 지표(충실도, 답변 관련성)가 baseline보다 이만큼까지 낮아져도 통과로 봄',
+    )
