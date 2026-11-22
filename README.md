@@ -2,14 +2,14 @@
 
 사내 규정 챗봇, 고객 활동 로그 기반 상품 추천, RAGAS 정량 평가를 하나의 FastAPI 서비스로 만들었습니다. 기능별 상세 설명과 실행 결과는 도메인별 README에 있습니다.
 
-| 영역 | 내용 | 상세 |
-|---|---|---|
-| 공통 인프라 | LLM·임베딩·벡터스토어 팩토리, `APIResponse[T]`, 예외 처리기, lifespan | 아래 |
-| 사내 규정 챗봇 | 청킹 비교, SHA-256 증분 인덱싱, 부서 필터 + 출처 표기 답변 | [src/chatbot/README.md](src/chatbot/README.md) |
-| 상품 추천 | 1,000건 배치 적재, BM25 + 벡터 가중 RRF, 질의 변환 + LLM 리랭킹 | [src/recommend/README.md](src/recommend/README.md) |
-| RAGAS 평가 | Golden QA, 4대 지표, 실패 진단, 회귀 검증 | [src/evaluation/README.md](src/evaluation/README.md) |
+| 영역           | 내용                                                                  | 상세                                                 |
+| -------------- | --------------------------------------------------------------------- | ---------------------------------------------------- |
+| 공통 인프라    | LLM·임베딩·벡터스토어 팩토리, `APIResponse[T]`, 예외 처리기, lifespan | 아래                                                 |
+| 사내 규정 챗봇 | 청킹 비교, SHA-256 증분 인덱싱, 부서 필터 + 출처 표기 답변            | [src/chatbot/README.md](src/chatbot/README.md)       |
+| 상품 추천      | 1,000건 배치 적재, BM25 + 벡터 가중 RRF, 질의 변환 + LLM 리랭킹       | [src/recommend/README.md](src/recommend/README.md)   |
+| RAGAS 평가     | Golden QA, 4대 지표, 실패 진단, 회귀 검증                             | [src/evaluation/README.md](src/evaluation/README.md) |
 
-## 과제 문구와 다르게 한 곳
+## 발제와 다르게 진행한 내용
 
 - **LLM은 `gpt-6-luna`를 사용했습니다.** 과제 문구의 모델명은 이 환경에서 맞지 않았습니다.
 - **RAGAS는 신형 API로 구현했습니다.** 과제 문구의 `LangchainLLMWrapper` + HuggingFace `Dataset` + `evaluate()` 대신 `@experiment`, `llm_factory`, `ragas.metrics.collections`를 썼습니다. 구형 방식도 설치된 버전(ragas 0.4.4)에서 import는 되지만, 신형 구조를 직접 써 보려고 선택했습니다. 구형 `evaluate()` 경로의 vertexai 참조 에러 방지 패치는 신형 경로에서 필요하지 않아 넣지 않았습니다.
