@@ -1,0 +1,27 @@
+# 서버 실행 로그 (LOGGING_MODE=info, 서버 시작 → /v1/evaluations/regression → /v1/recommend/personalized)
+# OpenAI 호출 줄(httpx)은 길어서 아래처럼 개수로 줄였고, 나머지 줄은 원문 그대로입니다.
+
+INFO:     Started server process [15372]
+INFO:     Waiting for application startup.
+2026-11-23 00:24:13 [INFO] app.main (main.py:47) - 애플리케이션 시작: 샘플 데이터 준비 및 PGVector 컬렉션 초기화 중...
+2026-11-23 00:24:13 [INFO] app.main (main.py:38) - 샘플 파일 이미 있음: data\hr_policy.txt
+2026-11-23 00:24:13 [INFO] app.main (main.py:38) - 샘플 파일 이미 있음: data\security_guide.txt
+2026-11-23 00:24:18 [INFO] app.main (main.py:51) - 애플리케이션 준비 완료.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8001 (Press CTRL+C to quit)
+
+--- POST /v1/evaluations/regression (약 129초) ---
+2026-11-23 00:24:49 [INFO] ragas.backends.registry (registry.py:108) - Discovered 4 backends from entry points.
+Running experiment: 100%|██████████| 6/6 [00:18<00:00,  2.73s/it]
+Running experiment: 100%|██████████| 6/6 [00:18<00:00,  3.04s/it]
+2026-11-23 00:25:11 [INFO] recommend.bm25_retriever (bm25_retriever.py:64) - BM25 색인 생성: 1000건
+Running experiment: 100%|██████████| 6/6 [00:29<00:00,  6.35s/it]
+Running experiment: 100%|██████████| 6/6 [00:29<00:00,  4.99s/it]
+INFO:     127.0.0.1:57711 - "POST /v1/evaluations/regression HTTP/1.1" 200 OK
+(위 구간의 OpenAI 호출: chat/completions 116회, embeddings 36회, 모두 200 OK)
+
+--- POST /v1/recommend/personalized (약 18초) ---
+2026-11-23 00:26:39 [INFO] httpx2 (_client.py:1079) - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-11-23 00:26:41 [INFO] httpx2 (_client.py:1079) - HTTP Request: POST https://api.openai.com/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-23 00:26:52 [INFO] httpx2 (_client.py:1079) - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:57779 - "POST /v1/recommend/personalized HTTP/1.1" 200 OK
