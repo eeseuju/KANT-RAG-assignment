@@ -97,7 +97,10 @@ async def _run(samples: list[dict], experiment_name: str) -> list[dict]:
 
     # 실행 시각으로 이름을 구분해 결과 파일을 저장
     name = f'{experiment_name}-{datetime.now():%Y%m%d-%H%M%S}'
-    result = await score_row.arun(dataset, name=name, metrics=metrics, sem=asyncio.Semaphore(MAX_CONCURRENCY))
+    try:
+        result = await score_row.arun(dataset, name=name, metrics=metrics, sem=asyncio.Semaphore(MAX_CONCURRENCY))
+    finally:
+        await client.close()  # 루프가 닫히기 전에 연결을 직접 닫는다 (가비지 컬렉션에 맡기면 Event loop is closed)
 
     # arun은 먼저 끝난 문항부터 모으므로 원래 질문 순서로 되돌림
     scored = {r.question_id: r.model_dump() for r in result}
