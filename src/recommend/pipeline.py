@@ -4,6 +4,10 @@ from recommend.reranker import rerank_and_compress_candidates
 from recommend.schemas import RewrittenQueryOutput, UserActivityLog
 
 
+BM25_WEIGHT = 0.9
+VECTOR_WEIGHT = 0.1
+
+
 # 개인화 추천 파이프라인 (질의 변환 -> 하이브리드 검색 -> 리랭킹)
 def run_personalized_pipeline(
     user_request: str,
@@ -16,6 +20,8 @@ def run_personalized_pipeline(
     candidates = hybrid_rrf_search(
         keyword_query=rewritten.keyword_query,
         semantic_query=rewritten.semantic_query,
+        bm25_weight=BM25_WEIGHT,
+        vector_weight=VECTOR_WEIGHT,
         top_k=top_k * 3,
         category=activity_log.preferred_category,
         max_budget=activity_log.max_budget,

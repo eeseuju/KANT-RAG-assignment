@@ -78,7 +78,7 @@ Python 3.13, uv, FastAPI, LangChain, PGVector(`langchain-postgres`, Neon), `rank
 
 ![회귀 비교](docs/regression.png)
 
-위 실행은 `regression_passed: false`였습니다. `/regression`을 실제로 호출한 3번 중 통과는 1번이고(다른 한 번은 `faithfulness` -0.29로 실패), 6문항이라 결과가 실행마다 달라집니다. 정밀도(`context_precision`)는 매번 올랐지만 재현율과 충실도는 흔들렸습니다. 통과 기준의 한계는 [평가 README](src/evaluation/README.md)의 "알려진 한계"에 정리했습니다.
+위 실행은 `regression_passed: false`였습니다. `/regression`을 실제로 호출한 3번 중 통과는 1번이고(다른 한 번은 `faithfulness` -0.29로 실패), 6문항이라 결과가 실행마다 달라집니다. 정밀도(`context_precision`)는 매번 올랐지만 재현율과 충실도는 흔들렸습니다. 통과 기준의 한계는 [평가 README](src/evaluation/README.md)의 "알려진 한계"에 정리했습니다. 측정 이력, 원인 추적, 수정안 시험은 [실험 보고서](docs/experiments/rag-evaluation-report.md)에 있습니다.
 
 ## 실행 로그
 
@@ -88,7 +88,7 @@ Python 3.13, uv, FastAPI, LangChain, PGVector(`langchain-postgres`, Neon), `rank
 
 - 평가셋이 6문항뿐이라 정량 결과의 근거가 약합니다. 하이브리드가 모델코드 질문에 강하다는 것은 확인했지만, 설명형 질문에서는 벡터 검색만으로도 비슷합니다.
 - `regression_passed`는 실행마다 달라지고, 실제 호출 3번 중 1번만 통과했습니다.
-- 모델코드가 `MU-PG2T0B-KR0575`처럼 하이픈이 여러 개인 상품은 하이브리드도 대부분 찾지 못했고, 원인은 확인하지 못했습니다.
+- 모델코드 질문에서 하이브리드가 정답을 놓치는 경우가 있습니다. 원인은 RRF가 두 검색기에 모두 나온 문서를 유리하게 합치는 방식과, 질의 변환이 키워드 질의에 카테고리어를 덧붙이거나 의미 질의에서 모델코드를 지우는 것입니다. 수정은 아직 하지 않았습니다. 자세한 내용은 [평가 README](src/evaluation/README.md)에 있습니다.
 - LLM 채점과 리랭킹은 실행마다 결과가 조금씩 달라집니다.
 - 한국어 BM25는 공백 기준 토큰화라 조사가 붙은 질의에 약합니다. (형태소 분석기 비교는 하지 못했습니다.)
 
