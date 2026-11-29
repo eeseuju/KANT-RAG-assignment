@@ -5,3 +5,4 @@
 __pycache__/
 .vscode/
 src/data/ragas/
+src/extras/.mem0_qdrant/

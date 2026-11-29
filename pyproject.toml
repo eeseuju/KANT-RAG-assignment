@@ -25,5 +25,8 @@ package = false
 
 [dependency-groups]
 extras = [
+    "dspy>=3.5.0",
+    "fastmcp>=4.2.6",
     "langfuse>=5.2.0",
+    "mem0ai>=2.2.1",
 ]
