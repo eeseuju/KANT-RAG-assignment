@@ -168,7 +168,7 @@ $env:PYTHONPATH = "."
 uv run --group extras python extras/dspy_rewriter.py
 ```
 
-자세한 측정과 한계는 [보고서 부록 A](docs/rag-evaluation-report.md#부록-a-추가-학습-실험-extras)에 있습니다.  
+자세한 측정과 한계는 [보고서 부록](docs/rag-evaluation-report.md#부록-추가-실험-extras)에 있습니다.  
 Mem0는 로컬 저장 폴더(`src/extras/.mem0_qdrant/`)를 만들며 `.gitignore`에 제외돼 있습니다.
 
 <br>
@@ -183,4 +183,4 @@ Mem0는 로컬 저장 폴더(`src/extras/.mem0_qdrant/`)를 만들며 `.gitignor
 
 - LLM 채점과 리랭킹, 그리고 `regression_passed`는 실행마다 달라질 수 있습니다.
 
-- 한국어 BM25는 공백 기준 토큰화라 조사가 붙은 질의에 약합니다. (형태소 분석기 비교는 하지 않았습니다.)
+- 한국어 BM25는 공백 기준 토큰화라 조사가 붙은 질의에 약합니다. 형태소 분석기(kiwi)는 4개 질의로 사전 측정을 시도했지만, Golden QA 정답 순위가 뚜렷하게 나아지지 않았고 색인 시간이 0.2초에서 약 24초로 120배가 되는 현상이 있어 실제 도입하지는 않았습니다.

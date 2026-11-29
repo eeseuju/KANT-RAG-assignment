@@ -15,22 +15,22 @@ uv run uvicorn main:app --reload
 
 ## 파일 구성
 
-| 파일 | 역할 |
-|---|---|
-| `schemas.py` | 요청 스키마, 메타데이터 `PolicyMetadata`, LLM 구조화 출력 `CitedAnswerOutput` |
-| `chunker.py` | 문서 로드(`data` 폴더 안만 허용), `RecursiveCharacterTextSplitter` 청킹, SHA-256 해시와 메타데이터 부여 |
-| `indexer.py` | 해시 대조 증분 적재, 문서에서 사라진 청크 삭제 |
-| `retriever.py` | 부서 Pre-filtering + 유사도 임계치 검색 |
-| `generator.py` | 번호 붙은 문맥으로 구조화 답변 생성, 실제 인용 출처 역매핑, 환각 방어 |
-| `router.py` | API 3개 |
+| 파일           | 역할                                                                                                    |
+| -------------- | ------------------------------------------------------------------------------------------------------- |
+| `schemas.py`   | 요청 스키마, 메타데이터 `PolicyMetadata`, LLM 구조화 출력 `CitedAnswerOutput`                           |
+| `chunker.py`   | 문서 로드(`data` 폴더 안만 허용), `RecursiveCharacterTextSplitter` 청킹, SHA-256 해시와 메타데이터 부여 |
+| `indexer.py`   | 해시 대조 증분 적재, 문서에서 사라진 청크 삭제                                                          |
+| `retriever.py` | 부서 Pre-filtering + 유사도 임계치 검색                                                                 |
+| `generator.py` | 번호 붙은 문맥으로 구조화 답변 생성, 실제 인용 출처 역매핑, 환각 방어                                   |
+| `router.py`    | API 3개                                                                                                 |
 
 ## API
 
-| 메서드 | 경로 | 설명 |
-|---|---|---|
-| POST | `/v1/chatbot/chunks/preview` | small/large 청크 크기별 분할 결과(청크 수, 샘플) 비교 |
-| POST | `/v1/chatbot/documents/index` | SHA-256 해시 대조로 신규·변경 청크만 적재 |
-| POST | `/v1/chatbot/ask` | 부서 필터 검색 + 출처 표기 답변 |
+| 메서드 | 경로                          | 설명                                                  |
+| ------ | ----------------------------- | ----------------------------------------------------- |
+| POST   | `/v1/chatbot/chunks/preview`  | small/large 청크 크기별 분할 결과(청크 수, 샘플) 비교 |
+| POST   | `/v1/chatbot/documents/index` | SHA-256 해시 대조로 신규·변경 청크만 적재             |
+| POST   | `/v1/chatbot/ask`             | 부서 필터 검색 + 출처 표기 답변                       |
 
 모든 응답은 `APIResponse` 형식(`success`, `code`, `message`, `errors`, `data`, `responded_at`)입니다.
 
@@ -86,16 +86,16 @@ uv run uvicorn main:app --reload
 
 ## 직접 확인한 케이스
 
-| 요청 | 결과 |
-|---|---|
+| 요청                                        | 결과                                                                 |
+| ------------------------------------------- | -------------------------------------------------------------------- |
 | 기본 질문(재택근무 코어타임), 부서 `인사팀` | 답변에 `10:00`–`16:00`과 `[1]`, `citations` 1건, `retrieved_count` 1 |
-| VPN 질문, 부서 `인사팀` | 고별 문구, `citations: []`, `retrieved_count` 0 |
-| 같은 VPN 질문, 부서 `null` | VPN 사용 안내와 `[1]`, 출처 `security_guide_2026`(보안팀) |
-| 규정과 무관한 질문(점심 메뉴) | 고별 문구, `citations: []` |
-| `top_k: 0` | 422, `top_k` 필드 에러 |
-| `file_path: ../.env` | 400, `INVALID_FILE_PATH` |
+| VPN 질문, 부서 `인사팀`                     | 고별 문구, `citations: []`, `retrieved_count` 0                      |
+| 같은 VPN 질문, 부서 `null`                  | VPN 사용 안내와 `[1]`, 출처 `security_guide_2026`(보안팀)            |
+| 규정과 무관한 질문(점심 메뉴)               | 고별 문구, `citations: []`                                           |
+| `top_k: 0`                                  | 422, `top_k` 필드 에러                                               |
+| `file_path: ../.env`                        | 400, `INVALID_FILE_PATH`                                             |
 
-## 알려진 한계
+## 한계 관찰
 
 - 본문이 같고 `department`만 바뀐 문서를 다시 적재하면 해시가 같아 건너뛰므로 부서가 갱신되지 않습니다.
 - 문서 안에 같은 문장이 여러 번 있을 때 그 개수 변화는 감지하지 못합니다.
