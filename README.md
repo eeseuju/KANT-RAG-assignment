@@ -84,6 +84,29 @@ Python 3.13, uv, FastAPI, LangChain, PGVector(`langchain-postgres`, Neon), `rank
 
 영상 대신 서버 실행 로그를 텍스트로 첨부합니다. [docs/run-logs.txt](docs/run-logs.txt)에 서버 시작, `/v1/evaluations/run`, `/v1/evaluations/regression` 3번(각 약 2분), `/v1/recommend/personalized`(약 13초) 호출 구간의 로그가 있습니다. OpenAI 호출 줄(533줄, 모두 200 OK)과 오류 traceback 본문(경로에 컴퓨터 사용자명이 들어 있어 생략)은 줄였고, 나머지는 원문 그대로입니다. (`LOGGING_MODE=info`로 받았습니다.)
 
+## 추가 학습 실험 (선택)
+
+과제 필수는 아니고, 실습 때 써 본 5개 라이브러리를 이 프로젝트의 검색·추천 코드에 붙여 본 예제입니다. `src/extras/`에 따로 두었고 **필수 코드(`shared`, `chatbot`, `recommend`, `evaluation`)는 이 라이브러리들을 import하지 않습니다.** 그래서 이 폴더가 깨져도 서버와 평가는 그대로 돌아갑니다.
+
+| 예제 | 하는 일 | 확인한 것 |
+| --- | --- | --- |
+| [langfuse_tracing.py](src/extras/langfuse_tracing.py) | 질의 변환·검색·리랭킹 호출을 Langfuse로 추적 | 키 없이도 오류 없이 실행됨. **대시보드는 확인하지 못함** |
+| [langgraph_recommend.py](src/extras/langgraph_recommend.py) | 후보가 적으면 예산을 30%씩 풀어 최대 2번 재검색하는 그래프 | 재검색 경로 동작. 리랭커에 "예산을 풀었다"는 안내가 없으면 추천 0개, 있으면 3개 |
+| [dspy_rewriter.py](src/extras/dspy_rewriter.py) | 질의 변환을 DSPy로 선언하고 `BootstrapFewShot`으로 최적화 | 점수가 오르지 않음(기본 실행이 항상 실패해 쓸 예시가 없음) |
+| [fastmcp_server.py](src/extras/fastmcp_server.py) | 검색·추천을 MCP 툴 2개로 노출 | 툴 호출과 stdio 서버 접속 동작. **Claude Code 연결은 해 보지 못함** |
+| [mem0_memory.py](src/extras/mem0_memory.py) | 대화에서 사용자별 선호를 뽑아 저장·검색 | 저장, 검색, `user_id` 격리 동작 |
+
+실행은 `extras` 의존성 그룹을 설치한 뒤 `src`에서 합니다. (기본 `uv sync`에는 이 그룹이 들어 있지 않습니다. LangGraph는 LangChain이 이미 포함해서 그룹이 필요 없습니다.)
+
+```powershell
+uv sync --group extras
+cd src
+$env:PYTHONPATH = "."
+uv run --group extras python extras/dspy_rewriter.py
+```
+
+자세한 측정과 한계는 [보고서 부록 A](docs/experiments/rag-evaluation-report.md#부록-a-추가-학습-실험-extras)에 있습니다. Mem0는 로컬 저장 폴더(`src/extras/.mem0_qdrant/`)를 만들며 `.gitignore`에 제외돼 있습니다.
+
 ## 알려진 한계
 
 - 평가셋이 6문항뿐이라 정량 결과의 근거가 약합니다. 하이브리드가 모델코드 질문에 강하다는 것은 확인했지만, 설명형 질문에서는 벡터 검색만으로도 비슷합니다.
@@ -104,6 +127,7 @@ src/
 ├─ chatbot/           # 사내 규정 챗봇
 ├─ recommend/         # 상품 추천
 ├─ evaluation/        # RAGAS 평가
+├─ extras/            # (선택) 추가 학습 예제 5개
 └─ data/              # 샘플 문서, 상품 카탈로그, 평가셋
 docs/                 # README용 캡처와 실행 로그
 ```
