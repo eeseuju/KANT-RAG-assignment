@@ -39,11 +39,11 @@ Python 3.13, uv, FastAPI, LangChain, PGVector(`langchain-postgres`, Neon), `rank
 
 서버 시작 로그:
 
-![서버 시작 로그](docs/server-start-log.png)
+![서버 시작 로그](docs/images/server-start-log.png)
 
 422 검증 실패 응답(`small_chunk_size`가 너무 작은 경우):
 
-![422 응답](docs/chunks-preview-422.png)
+![422 응답](docs/images/chunks-preview-422.png)
 
 ## 사내 규정 챗봇
 
@@ -51,34 +51,34 @@ Python 3.13, uv, FastAPI, LangChain, PGVector(`langchain-postgres`, Neon), `rank
 
 청킹 미리보기:
 
-![청킹 미리보기](docs/chunks-preview.png)
+![청킹 미리보기](docs/images/chunks-preview.png)
 
 증분 인덱싱 1차와 2차(바뀐 부분이 없으면 다시 적재하지 않음):
 
-![1차 인덱싱](docs/index-1st.png)
-![2차 인덱싱](docs/index-2nd.png)
+![1차 인덱싱](docs/images/index-1st.png)
+![2차 인덱싱](docs/images/index-2nd.png)
 
 근거가 있는 질문과 근거가 없는 질문:
 
-![근거가 있는 답변](docs/ask-found.png)
-![근거가 없는 답변](docs/ask-notfound.png)
+![근거가 있는 답변](docs/images/ask-found.png)
+![근거가 없는 답변](docs/images/ask-notfound.png)
 
 ## 상품 추천
 
 상품 1,000건을 100건씩 배치로 적재하고(재호출하면 모두 스킵), 모델코드에 강한 BM25와 의미에 강한 벡터 검색을 가중 RRF로 합친 뒤, 활동 로그로 질의를 바꾸고 LLM으로 리랭킹합니다.
 
-![1차 적재](docs/catalog-sync-1st.png)
-![2차 적재: 전부 스킵](docs/catalog-sync-2nd.png)
-![하이브리드 검색: 모델코드 1위](docs/hybrid-search.png)
-![개인화 추천](docs/personalized.png)
+![1차 적재](docs/images/catalog-sync-1st.png)
+![2차 적재: 전부 스킵](docs/images/catalog-sync-2nd.png)
+![하이브리드 검색: 모델코드 1위](docs/images/hybrid-search.png)
+![개인화 추천](docs/images/personalized.png)
 
 ## RAGAS 평가
 
 `vector_only`(baseline)와 `hybrid_rerank`(improved)를 같은 평가셋 6문항, 같은 4대 지표(`context_precision`, `context_recall`, `faithfulness`, `answer_relevancy`)로 비교합니다.
 
-![회귀 비교](docs/regression.png)
+![회귀 비교](docs/images/regression.png)
 
-위 실행은 `regression_passed: true`였습니다. U16(파이프라인의 BM25 가중치를 0.9로 조정)을 반영한 뒤 `/regression`을 3번 호출해 3번 모두 통과했습니다. 반영 전에는 같은 호출 3번 중 1번만 통과했습니다. (실패한 경우의 값과 원인은 [실험 보고서](docs/experiments/rag-evaluation-report.md)에 있습니다.) 6문항이고 반영 후도 3번뿐이라 "항상 통과"라고 말할 수는 없습니다. 통과 기준의 한계는 [평가 README](src/evaluation/README.md)의 "알려진 한계"에 정리했습니다. 측정 이력, 원인 추적, 수정안 시험도 [실험 보고서](docs/experiments/rag-evaluation-report.md)에 있습니다.
+위 실행은 `regression_passed: true`였습니다. U16(파이프라인의 BM25 가중치를 0.9로 조정)을 반영한 뒤 `/regression`을 3번 호출해 3번 모두 통과했습니다. 반영 전에는 같은 호출 3번 중 1번만 통과했습니다. (실패한 경우의 값과 원인은 [실험 보고서](docs/rag-evaluation-report.md)에 있습니다.) 6문항이고 반영 후도 3번뿐이라 "항상 통과"라고 말할 수는 없습니다. 통과 기준의 한계는 [평가 README](src/evaluation/README.md)의 "알려진 한계"에 정리했습니다. 측정 이력, 원인 추적, 수정안 시험도 [실험 보고서](docs/rag-evaluation-report.md)에 있습니다.
 
 ## 실행 로그
 
@@ -105,14 +105,14 @@ $env:PYTHONPATH = "."
 uv run --group extras python extras/dspy_rewriter.py
 ```
 
-자세한 측정과 한계는 [보고서 부록 A](docs/experiments/rag-evaluation-report.md#부록-a-추가-학습-실험-extras)에 있습니다. Mem0는 로컬 저장 폴더(`src/extras/.mem0_qdrant/`)를 만들며 `.gitignore`에 제외돼 있습니다.
+자세한 측정과 한계는 [보고서 부록 A](docs/rag-evaluation-report.md#부록-a-추가-학습-실험-extras)에 있습니다. Mem0는 로컬 저장 폴더(`src/extras/.mem0_qdrant/`)를 만들며 `.gitignore`에 제외돼 있습니다.
 
 ## 알려진 한계
 
 - 평가셋이 6문항뿐이라 정량 결과의 근거가 약합니다. 하이브리드가 모델코드 질문에 강하다는 것은 확인했지만, 설명형 질문에서는 벡터 검색만으로도 비슷합니다.
 - `regression_passed`는 실행마다 달라질 수 있습니다. U16 반영 전에는 실제 호출 3번 중 1번, 반영 후에는 3번 중 3번 통과했습니다.
-- 모델코드 질문에서 하이브리드가 정답을 놓치던 원인(RRF가 두 검색기에 모두 나온 문서를 유리하게 합치는 방식과 질의 변환)은 BM25 가중치 조정으로 해소했지만, 쉬운 설명형 질문에서는 0.5와 차이가 없었지만([E13](docs/experiments/rag-evaluation-report.md)), 일상 표현으로 묻는 어려운 질문 12개에서는 최종 추천 정밀도가 0.9에서 더 낮았습니다(0.59 대 0.74, 한 질문이 차이의 거의 절반이라 확정할 수 없음, E16). 가중치를 0.5~0.95로 훑어 보니 모델코드 질문은 높을수록, 어려운 설명형 질문은 낮을수록 좋아 두 유형에 모두 최선인 값은 없었고(E17), 현재 0.9를 유지했습니다. RAGAS 지표 기준의 영향은 확인하지 못했습니다. 설명형 질문(QA-002, QA-003)은 recall이 0.7 안팎에 머뭅니다.
-- [실행 로그](docs/run-logs.txt)에 `Task exception was never retrieved`(Event loop is closed) 오류 5건이 있는데, 원인(OpenAI 비동기 클라이언트를 닫지 않아 가비지 컬렉션 시점에 닫힌 이벤트 루프에서 정리됨)을 확인해 클라이언트를 직접 닫도록 고쳤습니다. 고친 뒤 `/regression` 3번에서 오류는 0건이었지만 3번뿐이라 "다시 나오지 않는다"고 단정하지는 않으며, 로그 파일은 고치기 전 기록입니다. ([E12](docs/experiments/rag-evaluation-report.md))
+- 모델코드 질문에서 하이브리드가 정답을 놓치던 원인(RRF가 두 검색기에 모두 나온 문서를 유리하게 합치는 방식과 질의 변환)은 BM25 가중치 조정으로 해소했지만, 쉬운 설명형 질문에서는 0.5와 차이가 없었지만([E13](docs/rag-evaluation-report.md)), 일상 표현으로 묻는 어려운 질문 12개에서는 최종 추천 정밀도가 0.9에서 더 낮았습니다(0.59 대 0.74, 한 질문이 차이의 거의 절반이라 확정할 수 없음, E16). 가중치를 0.5~0.95로 훑어 보니 모델코드 질문은 높을수록, 어려운 설명형 질문은 낮을수록 좋아 두 유형에 모두 최선인 값은 없었고(E17), 현재 0.9를 유지했습니다. RAGAS 지표 기준의 영향은 확인하지 못했습니다. 설명형 질문(QA-002, QA-003)은 recall이 0.7 안팎에 머뭅니다.
+- [실행 로그](docs/run-logs.txt)에 `Task exception was never retrieved`(Event loop is closed) 오류 5건이 있는데, 원인(OpenAI 비동기 클라이언트를 닫지 않아 가비지 컬렉션 시점에 닫힌 이벤트 루프에서 정리됨)을 확인해 클라이언트를 직접 닫도록 고쳤습니다. 고친 뒤 `/regression` 3번에서 오류는 0건이었지만 3번뿐이라 "다시 나오지 않는다"고 단정하지는 않으며, 로그 파일은 고치기 전 기록입니다. ([E12](docs/rag-evaluation-report.md))
 - LLM 채점과 리랭킹은 실행마다 결과가 조금씩 달라집니다.
 - 한국어 BM25는 공백 기준 토큰화라 조사가 붙은 질의에 약합니다. (형태소 분석기 비교는 하지 못했습니다.)
 
@@ -129,5 +129,8 @@ src/
 ├─ evaluation/        # RAGAS 평가
 ├─ extras/            # (선택) 추가 학습 예제 5개
 └─ data/              # 샘플 문서, 상품 카탈로그, 평가셋
-docs/                 # README용 캡처와 실행 로그
+docs/
+├─ images/            # README용 캡처
+├─ rag-evaluation-report.md  # 실험 보고서
+└─ run-logs.txt       # 서버 실행 로그
 ```

@@ -40,7 +40,7 @@ uv run uvicorn main:app
 - **배치 증분 적재**: 1,000건을 100건씩 나눠 임베딩·저장합니다. 이미 DB에 있는 `product_id`는 건너뛰므로 재호출해도 임베딩 비용이 들지 않고, 중간에 실패해도 같은 요청을 다시 보내면 남은 부분부터 이어서 적재됩니다. 형식 오류가 있으면 DB에 쓰기 전에 400(`INVALID_CATALOG`)으로 중단합니다.
 - **모델코드 토크나이저**: `16ZD90SP-KR0193`을 전체(`16zd90sp-kr0193`), 베이스 모델명(`16zd90sp`), 일련번호(`kr0193`)로 모두 토큰화해 완전 매칭과 부분 매칭을 지원합니다. 하이픈뿐 아니라 슬래시(`MRYU3KH/A-KR0185` → `mryu3kh`, `kr0185`)도 분리합니다.
 - **Pre-filtering**: 카테고리(`$eq`)와 최대 예산(`$lte`)을 Top-K로 자르기 **전에** 적용합니다. 벡터 검색은 JSONB 메타데이터 필터로, BM25는 점수 계산 후 순위를 자르기 전에 거릅니다. BM25 점수가 0인 상품은 순위에서 제외합니다.
-- **가중 RRF**: `rrf_score = Σ 가중치 / (k + 순위)`. BM25와 벡터의 점수는 단위가 달라 더할 수 없어서 순위만 사용합니다. `/search/hybrid`의 기본 가중치는 BM25 0.6, 벡터 0.4, `k`는 60입니다. **개인화 파이프라인(`/personalized`, 평가)은 BM25 0.9, 벡터 0.1을 씁니다.** 같은 가중치(0.5/0.5)에서는 두 검색기에 모두 걸린 비슷한 상품들이 BM25 1위인 정확한 모델코드를 후보에서 밀어냈기 때문입니다. ([평가 보고서](../../docs/experiments/rag-evaluation-report.md))
+- **가중 RRF**: `rrf_score = Σ 가중치 / (k + 순위)`. BM25와 벡터의 점수는 단위가 달라 더할 수 없어서 순위만 사용합니다. `/search/hybrid`의 기본 가중치는 BM25 0.6, 벡터 0.4, `k`는 60입니다. **개인화 파이프라인(`/personalized`, 평가)은 BM25 0.9, 벡터 0.1을 씁니다.** 같은 가중치(0.5/0.5)에서는 두 검색기에 모두 걸린 비슷한 상품들이 BM25 1위인 정확한 모델코드를 후보에서 밀어냈기 때문입니다. ([평가 보고서](../../docs/rag-evaluation-report.md))
 - **질의 이원화**: `keyword_query`(모델코드·브랜드·스펙 명사)는 BM25에, `semantic_query`(사용 시나리오 문장)는 벡터 검색에 넣습니다.
 - **리랭킹**: 후보를 번호로 LLM에 주고, LLM은 번호·점수·한 줄 스펙·추천 사유만 만듭니다. 가격과 모델코드는 DB 메타데이터 값을 그대로 쓰므로 LLM이 가격을 지어낼 수 없습니다. 범위 밖 번호와 중복 번호는 건너뛴 뒤에 `top_k`로 자릅니다.
 - **파생 모델 교차 대조**: 같은 라인업에 CPU·GPU·RAM이 다른 모델이 여럿이므로, 후보를 `top_k × 3`개로 넉넉히 가져와 고객 조건(스펙·예산)과 하나씩 대조하도록 프롬프트에 지시했습니다.
@@ -52,11 +52,11 @@ uv run uvicorn main:app
 
 1차 호출에서 상품 1,000건이 모두 적재됩니다. (`newly_inserted_count: 1000`)
 
-![1차 적재](../../docs/catalog-sync-1st.png)
+![1차 적재](../../docs/images/catalog-sync-1st.png)
 
 같은 요청을 다시 호출하면 1,000건이 모두 스킵됩니다. (`newly_inserted_count: 0`, `skipped_existing_count: 1000`)
 
-![2차 호출: 1,000건 스킵](../../docs/catalog-sync-2nd.png)
+![2차 호출: 1,000건 스킵](../../docs/images/catalog-sync-2nd.png)
 
 서버 로그에서도 100건씩 10번에 걸쳐 적재되고, 2차 호출은 배치 없이 스킵으로 끝납니다. (1차 적재는 약 14초)
 
@@ -79,11 +79,11 @@ uv run uvicorn main:app
 
 질의 `16ZD90SP-KR0193 코어 울트라7 64GB 노트북`(카테고리 노트북)에서 **정확한 모델코드 `16ZD90SP-KR0193`이 1위**입니다. BM25에서는 1위, 벡터 검색에서는 4위였고, 두 순위를 합친 RRF 점수(`0.016086`)가 가장 높았습니다. 2위(`16ZD90SP-KR0913`)는 반대로 벡터 1위, BM25 4위였습니다. 두 검색기가 서로 다른 면을 잡아 준다는 것을 `bm25_rank`와 `vector_rank`에서 볼 수 있습니다.
 
-![하이브리드 검색: 모델코드 1위](../../docs/hybrid-search.png)
+![하이브리드 검색: 모델코드 1위](../../docs/images/hybrid-search.png)
 
 `max_budget: 1300000`을 주면 결과가 모두 130만 원 이하입니다. (`$lte`이므로 130만 원 정확히도 포함)
 
-![예산 필터](../../docs/hybrid-search-budget.png)
+![예산 필터](../../docs/images/hybrid-search-budget.png)
 
 ### 개인화 추천 — `/v1/recommend/personalized`
 
@@ -93,7 +93,7 @@ uv run uvicorn main:app
 2. **1차 검색** — 하이브리드 RRF로 후보 9개 (`candidate_count: 9`)
 3. **리랭킹** — 후보를 고객 조건과 대조해 3개를 고르고, 한 줄 스펙(`compressed_spec`)과 활동 로그·구매자 리뷰를 인용한 추천 사유(`recommend_reason`)를 붙입니다.
 
-![개인화 추천](../../docs/personalized.png)
+![개인화 추천](../../docs/images/personalized.png)
 
 ## 직접 확인한 케이스
 

@@ -2,7 +2,7 @@
 # 호출 순서: /v1/evaluations/run(Swagger) -> /v1/evaluations/regression(Swagger) -> /v1/evaluations/regression(curl) 2번 -> /v1/recommend/personalized(curl)
 # 생략한 것: OpenAI 호출 줄(httpx) 533줄(전부 200 OK), Swagger 화면 로딩 줄(GET /docs, /openapi.json), 오류 traceback 본문(5건, 경로에 컴퓨터 사용자명이 들어 있음).
 # 나머지 줄은 원문 그대로입니다.
-# 참고: 이 로그의 오류 5건(Event loop is closed)은 이후 metrics_runner.py에서 클라이언트를 직접 닫도록 고쳐 사라졌습니다. 이 파일은 고치기 전 로그입니다. (docs/experiments/rag-evaluation-report.md의 E12)
+# 참고: 이 로그의 오류 5건(Event loop is closed)은 이후 metrics_runner.py에서 클라이언트를 직접 닫도록 고쳐 사라졌습니다. 이 파일은 고치기 전 로그입니다. (docs/rag-evaluation-report.md의 E12)
 
 INFO:     Started server process [10400]
 INFO:     Waiting for application startup.

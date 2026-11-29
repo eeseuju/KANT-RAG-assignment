@@ -41,7 +41,7 @@ uv run uvicorn main:app
 
 문항 6개(`exact_keyword` 4, `single_hop` 1, `multi_hop` 1)이고 정답은 모두 `korean_products.json`에서 가져왔습니다.
 
-![평가셋 조회](../../docs/dataset.png)
+![평가셋 조회](../../docs/images/dataset.png)
 
 **평가셋 구성에 대한 솔직한 설명**: 처음 3문항(QA-001~003)은 설명형 질문이 많았는데, 이 3문항만으로는 두 방식의 검색 지표 차이가 거의 없었습니다. (6번씩 측정한 평균 기준 precision +0.03, recall +0.00) 하이브리드는 모델코드 같은 정확한 키워드에 강하게 설계됐는데 모델코드 질문이 1개뿐이었기 때문입니다. 그래서 **모델코드 질문 3개(QA-004~006)를 추가**했습니다. 하이브리드가 유리한 문항을 일부러 더한 것이므로, 아래 결과는 이 구성에 맞춘 비교임을 감안해서 읽어야 합니다.
 
@@ -62,11 +62,11 @@ uv run uvicorn main:app
 
 `vector_only`의 이 실행 평균은 precision 0.58, recall 0.51, faithfulness 0.93, relevancy 0.47입니다. 문항마다 `diagnosis`가 붙고, 실패가 없으면 빈 목록입니다.
 
-![vector_only 평가](../../docs/run-vector-only.png)
+![vector_only 평가](../../docs/images/run-vector-only.png)
 
 `hybrid_rerank`의 이 실행 평균은 precision 1.00, recall 0.85, faithfulness 0.93, relevancy 0.51입니다. (U16에서 파이프라인의 BM25 가중치를 0.9로 올린 뒤의 실행입니다. 올리기 전에는 같은 방식의 실행에서 recall이 0.55~0.64 근처였습니다.)
 
-![hybrid_rerank 평가](../../docs/run-hybrid-rerank.png)
+![hybrid_rerank 평가](../../docs/images/run-hybrid-rerank.png)
 
 두 번의 `/run`은 서로 다른 시점의 실행이라 `/regression` 결과와 값이 다릅니다. 같은 입력도 채점할 때마다 점수가 달라지기 때문입니다.
 
@@ -76,7 +76,7 @@ uv run uvicorn main:app
 
 U16(파이프라인의 BM25 가중치를 0.9로 조정)을 반영한 뒤 `/regression`을 3번 호출했고, **3번 모두 `regression_passed: true`**였습니다. 아래 캡처는 그 첫 번째 호출입니다. (precision +0.42, recall +0.35, faithfulness -0.06, relevancy -0.05)
 
-![회귀 비교: 통과](../../docs/regression.png)
+![회귀 비교: 통과](../../docs/images/regression.png)
 
 | 호출 (U16 반영 후) | precision 차이 | recall 차이 | faithfulness 차이 | relevancy 차이 | `regression_passed` |
 |---|---|---|---|---|---|
@@ -94,7 +94,7 @@ U16(파이프라인의 BM25 가중치를 0.9로 조정)을 반영한 뒤 `/regre
 | 2 | +0.167 | **-0.033** | -0.159 | +0.129 | **false** |
 | 3 | +0.111 | +0.033 | **-0.291** | -0.073 | **false** (허용 오차 0.25 초과) |
 
-수정 전 실패 사례의 캡처는 U16 반영 후 캡처로 교체해서 저장소에 남아 있지 않습니다. 위 값과 원인 분석은 [실험 보고서](../../docs/experiments/rag-evaluation-report.md)에 있습니다. 통과가 나올 때까지 골라서 싣지 않았고, 수정 전에 실패한 경우도 위 표에 그대로 적었습니다.
+수정 전 실패 사례의 캡처는 U16 반영 후 캡처로 교체해서 저장소에 남아 있지 않습니다. 위 값과 원인 분석은 [실험 보고서](../../docs/rag-evaluation-report.md)에 있습니다. 통과가 나올 때까지 골라서 싣지 않았고, 수정 전에 실패한 경우도 위 표에 그대로 적었습니다.
 
 반복 측정한 평균은 다음과 같습니다. (6문항 평균, 수정 전 `hybrid_rerank` 5번 대 수정 후 3번, 임시 복사본에서 같은 방식으로 측정)
 
@@ -115,7 +115,7 @@ U16(파이프라인의 BM25 가중치를 0.9로 조정)을 반영한 뒤 `/regre
 - **QA-006(외장SSD `MU-PG2T0B-KR0575`)은 U16 이전에는 하이브리드가 체계적으로 더 나빴습니다.** 4번 모두 `vector_only`는 정답을 찾았고(recall 1.0), 하이브리드는 찾지 못했습니다(precision 0.0). QA-004는 4번 중 1번 놓쳤고 그 한 번이 평균 recall을 약 0.17 깎았습니다. 원인은 두 가지가 겹친 것이었습니다. ① **RRF가 "두 검색기에 모두 나온 문서"를 유리하게 합니다.** 정답은 BM25 1위인데 벡터 검색 쪽에는 없어서 점수가 낮고, 두 검색기에 모두 걸린 문서 9개가 후보를 채우면 정답이 후보에서 밀려납니다(BM25 단독 검색에서는 두 문항 모두 정답이 1위였습니다). ② **그렇게 되는 조건을 질의 변환이 만듭니다.** QA-004는 LLM이 키워드 질의에 `마우스`를 덧붙인 실행에서만(4번 중 2번) 정답이 후보에서 빠졌고, `KR0460`만 남긴 실행에서는 1위로 골랐습니다. QA-006은 변환된 의미 질의(`외장 SSD 상품의 가격과 …`)에서 모델코드가 사라져 벡터 순위가 84위였고, 같은 라인업의 비슷한 상품이 후보를 채웠습니다. 원본 질문을 그대로 쓰는 `vector_only`는 모델코드가 질의에 남아 있어서 맞혔습니다. **U16에서 BM25 가중치를 0.9로 올린 뒤에는** 2, 3번 호출과 `/run` 모두에서 QA-004~006의 `RETRIEVAL_FAILURE`와 `RANKING_FAILURE` 진단이 나오지 않았고 QA-006의 recall이 1.0이었습니다. 다만 이 변경이 설명형 질문이 많은 환경에 미치는 영향은 확인하지 못했습니다.
 - **설명형 질문 QA-002, QA-003은 U16 이후에도 `RETRIEVAL_FAILURE`(recall 0.7 안팎)가 남습니다.** 정답 상품이 둘인데 최종 추천이 3개이고 리랭커가 조건에 맞는 것만 고르기 때문으로 보이며, 직접 확인하지는 못했습니다.
 
-> 측정 이력과 원인 추적, 수정안 시험의 전체 기록은 [실험 보고서](../../docs/experiments/rag-evaluation-report.md)에 있습니다.
+> 측정 이력과 원인 추적, 수정안 시험의 전체 기록은 [실험 보고서](../../docs/rag-evaluation-report.md)에 있습니다.
 
 ## 알려진 한계
 
@@ -126,7 +126,7 @@ U16(파이프라인의 BM25 가중치를 0.9로 조정)을 반영한 뒤 `/regre
 - **`answer_relevancy`는 이 설정에서 0.7을 넘기기 어렵습니다.** 평균이 0.45~0.52라서 실패 기준 0.7로는 거의 모든 문항이 `RELEVANCE_FAILURE`로 진단됩니다. 진단 오류가 아니라 이 지표의 점수대가 낮은 것이고, 이 지표의 점수만으로는 두 방식을 가르기 어렵습니다. 하이브리드의 `answer`는 질문에 대한 직접 답이 아니라 "추천 상품 목록 + 사유" 형태인 점도 영향을 줄 수 있으나 확인하지 못했습니다. (3문항 평가셋에서 사유를 빼 보면 오히려 낮아졌습니다: 0.56 → 0.48)
 - **채점도 LLM이라 점수가 실행마다 달라집니다.** 같은 입력도 마찬가지입니다.
 - **`/regression`은 두 모드를 순서대로 실행**해서 약 3분 걸립니다. 병렬 실행은 하지 않았습니다.
-- **(해결) 서버 로그의 `Task exception was never retrieved`(RuntimeError: Event loop is closed) 오류.** U16 반영 후 `/regression`을 3번 부르는 동안 한 번의 호출에서 5건이 나왔고, 응답은 정상(`200`, `comparable: true`)이었습니다. 원인은 채점마다 `asyncio.run`으로 루프를 새로 만들면서 `AsyncOpenAI` 클라이언트를 닫지 않아, 루프가 닫힌 뒤 가비지 컬렉션 시점에 `openai`가 닫힌 루프에서 연결을 정리하려던 것이었습니다. `metrics_runner.py`의 `_run`에서 `finally: await client.close()`로 직접 닫도록 고쳤고, 임시 복사본 재현(3건→0건)과 저장소 서버의 `/regression` 3번(오류 0건, 점수 영향 없음)으로 확인했습니다. 다만 3번뿐이라 "다시 나오지 않는다"고 단정하지 않습니다. [docs/run-logs.txt](../../docs/run-logs.txt)는 고치기 전 로그라 오류가 남아 있습니다. ([E12](../../docs/experiments/rag-evaluation-report.md))
+- **(해결) 서버 로그의 `Task exception was never retrieved`(RuntimeError: Event loop is closed) 오류.** U16 반영 후 `/regression`을 3번 부르는 동안 한 번의 호출에서 5건이 나왔고, 응답은 정상(`200`, `comparable: true`)이었습니다. 원인은 채점마다 `asyncio.run`으로 루프를 새로 만들면서 `AsyncOpenAI` 클라이언트를 닫지 않아, 루프가 닫힌 뒤 가비지 컬렉션 시점에 `openai`가 닫힌 루프에서 연결을 정리하려던 것이었습니다. `metrics_runner.py`의 `_run`에서 `finally: await client.close()`로 직접 닫도록 고쳤고, 임시 복사본 재현(3건→0건)과 저장소 서버의 `/regression` 3번(오류 0건, 점수 영향 없음)으로 확인했습니다. 다만 3번뿐이라 "다시 나오지 않는다"고 단정하지 않습니다. [docs/run-logs.txt](../../docs/run-logs.txt)는 고치기 전 로그라 오류가 남아 있습니다. ([E12](../../docs/rag-evaluation-report.md))
 - **RAGAS는 과제 문구와 다른 방식으로 구현했습니다.** 과제의 `LangchainLLMWrapper` + HuggingFace `Dataset` + `evaluate()` 대신 ragas 0.4의 신형 API(`@experiment`, `llm_factory`, `ragas.metrics.collections`)를 썼습니다. 구형 API도 설치된 버전에서 import는 되지만 신형 구조를 보려고 의도적으로 선택했습니다. 구형 `evaluate()` 경로의 vertexai 참조 에러 방지 패치는 신형 경로에서 필요하지 않아 넣지 않았습니다.
 - **LLM 모델은 `gpt-6-luna`를 사용했습니다.** 과제 문구의 모델명은 이 환경에서 맞지 않았습니다.
 - RAGAS의 익명 사용 통계 전송은 `RAGAS_DO_NOT_TRACK=true`로 꺼 두었습니다.

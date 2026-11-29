@@ -50,39 +50,39 @@ uv run uvicorn main:app --reload
 
 서버가 켜질 때 샘플 문서 준비와 PGVector 컬렉션 초기화가 실행되고, `Application startup complete` 후 요청을 받습니다.
 
-![서버 시작 로그](../../docs/server-start-log.png)
+![서버 시작 로그](../../docs/images/server-start-log.png)
 
 ### 청킹 전략 비교 — `/v1/chatbot/chunks/preview`
 
 `hr_policy.txt`(114자)를 small(100)과 large(500)로 나눈 결과입니다. small은 2개 조각, large는 1개 조각입니다.
 
-![청킹 전략 비교](../../docs/chunks-preview.png)
+![청킹 전략 비교](../../docs/images/chunks-preview.png)
 
 ### 입력값 검증 실패(422) — `small_chunk_size`가 최솟값(50) 미만
 
 필드별 에러가 `APIResponse.fail` 형식으로 반환됩니다.
 
-![422 응답](../../docs/chunks-preview-422.png)
+![422 응답](../../docs/images/chunks-preview-422.png)
 
 ### 증분 적재 — `/v1/chatbot/documents/index`
 
 1차 호출에서는 청크 2개가 모두 새로 적재됩니다. (`inserted_chunks: 2`)
 
-![1차 적재: inserted_chunks 2](../../docs/index-1st.png)
+![1차 적재: inserted_chunks 2](../../docs/images/index-1st.png)
 
 같은 조건으로 다시 호출하면 `inserted_chunks`가 0, `skipped_chunks`가 2로 나옵니다. 해시가 같은 청크는 임베딩 API를 호출하지 않고 건너뜁니다.
 
-![재호출: skipped_chunks 2](../../docs/index-2nd.png)
+![재호출: skipped_chunks 2](../../docs/images/index-2nd.png)
 
 ### 출처 기반 답변 — `/v1/chatbot/ask`
 
 인사팀 문서에서 `10:00`~`16:00`을 찾아 답하고, 실제 인용한 청크 1건만 출처로 반환합니다.
 
-![출처가 달린 답변](../../docs/ask-found.png)
+![출처가 달린 답변](../../docs/images/ask-found.png)
 
 보안 규정 질문을 `인사팀` 필터로 호출하면 근거가 없어 고별 문구와 빈 `citations`를 반환합니다. (같은 질문을 `department: null`로 호출하면 보안팀 문서가 출처로 나옵니다.)
 
-![근거 없음: 고별 문구와 빈 출처](../../docs/ask-notfound.png)
+![근거 없음: 고별 문구와 빈 출처](../../docs/images/ask-notfound.png)
 
 ## 직접 확인한 케이스
 
