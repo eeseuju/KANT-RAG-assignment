@@ -1,41 +1,49 @@
-# KANT RAG 통합 시스템 구축 및 정량 평가
+# RAG 통합 시스템 구현 및 정량 평가
 
-사내 규정 챗봇, 고객 활동 로그 기반 상품 추천, RAGAS 정량 평가를 하나의 FastAPI 서비스로 만들었습니다. 기능별 상세 설명과 실행 결과는 도메인별 README에 있습니다.
+사내 규정 챗봇, 고객 활동 로그 기반 상품 추천, RAGAS 정량 평가를 하나의 FastAPI 서비스로 만들었습니다.  
+기능별 상세 설명과 실행 결과는 도메인별 README에 있습니다.
 
-| 영역           | 내용                                                                  | 상세                                                 |
-| -------------- | --------------------------------------------------------------------- | ---------------------------------------------------- |
-| 공통 인프라    | LLM·임베딩·벡터스토어 팩토리, `APIResponse[T]`, 예외 처리기, lifespan | 아래                                                 |
-| 사내 규정 챗봇 | 청킹 비교, SHA-256 증분 인덱싱, 부서 필터 + 출처 표기 답변            | [src/chatbot/README.md](src/chatbot/README.md)       |
-| 상품 추천      | 1,000건 배치 적재, BM25 + 벡터 가중 RRF, 질의 변환 + LLM 리랭킹       | [src/recommend/README.md](src/recommend/README.md)   |
-| RAGAS 평가     | Golden QA, 4대 지표, 실패 진단, 회귀 검증                             | [src/evaluation/README.md](src/evaluation/README.md) |
+| 영역                                       | 내용                                                                |
+| ------------------------------------------ | ------------------------------------------------------------------- |
+| 🤝 공통 인프라                             | LLM·임베딩·벡터스토어 팩토리, APIResponse[T], 예외 처리기, lifespan |
+| [🤖 사내 규정 챗봇](src/chatbot/README.md) | 청킹 비교, SHA-256 증분 인덱싱, 부서 필터 + 출처 표기 답변          |
+| [🛒 상품 추천](src/recommend/README.md)    | 1,000건 배치 적재, BM25 + 벡터 가중 RRF, 질의 변환 + LLM 리랭킹     |
+| [🧪 RAGAS 평가](src/evaluation/README.md)  | Golden QA, 4대 지표, 실패 진단, 회귀 검증                           |
 
-## 발제와 다르게 진행한 내용
+<br>
 
-- **LLM은 `gpt-6-luna`를 사용했습니다.** 과제 문구의 모델명은 이 환경에서 맞지 않았습니다.
-- **RAGAS는 신형 API로 구현했습니다.** 과제 문구의 `LangchainLLMWrapper` + HuggingFace `Dataset` + `evaluate()` 대신 `@experiment`, `llm_factory`, `ragas.metrics.collections`를 썼습니다. 구형 방식도 설치된 버전(ragas 0.4.4)에서 import는 되지만, 신형 구조를 직접 써 보려고 선택했습니다. 구형 `evaluate()` 경로의 vertexai 참조 에러 방지 패치는 신형 경로에서 필요하지 않아 넣지 않았습니다.
-- **평가 문항 3개(QA-004~006)를 추가했습니다.** 하이브리드 검색이 강한 모델코드 질문을 시험하려고 더한 것이고, 이 때문에 비교 결과가 하이브리드에 유리하게 나올 수 있습니다. 자세한 내용은 [평가 README](src/evaluation/README.md)에 있습니다.
+> **개발환경**
+>
+> - Python 3.13 · uv · FastAPI · LangChain · PGVector(langchain-postgres, Neon) · rank_bm25 · RAGAS 0.4 · LLM(gpt-6-luna)
+> - `LangchainLLMWrapper` + `Dataset` + `evaluate()` 대신 `@experiment`, `llm_factory`, `ragas.metrics.collections` 사용
 
-## 기술 스택
-
-Python 3.13, uv, FastAPI, LangChain, PGVector(`langchain-postgres`, Neon), `rank_bm25`, RAGAS 0.4
+<br>
 
 ## 실행 방법
 
 1. 의존성 설치
+
    ```powershell
    uv sync
    ```
-2. `.env.example`을 `.env`로 복사하고 값을 채웁니다. (`OPENAI_API_KEY`, `DATABASE_URL`은 직접 입력합니다. `.env`는 저장소에 올라가지 않습니다.)
+
+2. `.env.example`을 `.env`로 복사하고 값을 채웁니다.
 3. 서버 실행
+
    ```powershell
    cd src
    uv run uvicorn main:app
    ```
+
 4. `http://127.0.0.1:8000/docs`(Swagger)에서 호출합니다. 추천과 평가는 `/v1/recommend/catalog/sync`로 상품을 먼저 적재해야 합니다.
+
+<br>
 
 ## 공통 인프라
 
-서버를 시작하면 lifespan이 샘플 데이터 파일과 PGVector 컬렉션을 준비합니다. 모든 응답은 `APIResponse` 형식(`success`, `code`, `message`, `errors`, `data`, `responded_at`)이고, 비즈니스 예외, 422 검증 실패(필드별 에러), 예상하지 못한 500을 각각 전역 핸들러가 같은 형식으로 돌려줍니다.
+서버를 시작하면 lifespan이 샘플 데이터 파일과 PGVector 컬렉션을 준비합니다.  
+모든 응답은 `APIResponse` 형식(`success`, `code`, `message`, `errors`, `data`, `responded_at`)이고,  
+비즈니스 예외, 422 검증 실패(필드별 에러), 예상하지 못한 500을 각각 전역 핸들러가 같은 형식으로 돌려줍니다.
 
 서버 시작 로그:
 
@@ -88,13 +96,13 @@ Python 3.13, uv, FastAPI, LangChain, PGVector(`langchain-postgres`, Neon), `rank
 
 과제 필수는 아니고, 실습 때 써 본 5개 라이브러리를 이 프로젝트의 검색·추천 코드에 붙여 본 예제입니다. `src/extras/`에 따로 두었고 **필수 코드(`shared`, `chatbot`, `recommend`, `evaluation`)는 이 라이브러리들을 import하지 않습니다.** 그래서 이 폴더가 깨져도 서버와 평가는 그대로 돌아갑니다.
 
-| 예제 | 하는 일 | 확인한 것 |
-| --- | --- | --- |
-| [langfuse_tracing.py](src/extras/langfuse_tracing.py) | 질의 변환·검색·리랭킹 호출을 Langfuse로 추적 | 키 없이도 오류 없이 실행됨. **대시보드는 확인하지 못함** |
+| 예제                                                        | 하는 일                                                    | 확인한 것                                                                       |
+| ----------------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| [langfuse_tracing.py](src/extras/langfuse_tracing.py)       | 질의 변환·검색·리랭킹 호출을 Langfuse로 추적               | 키 없이도 오류 없이 실행됨. **대시보드는 확인하지 못함**                        |
 | [langgraph_recommend.py](src/extras/langgraph_recommend.py) | 후보가 적으면 예산을 30%씩 풀어 최대 2번 재검색하는 그래프 | 재검색 경로 동작. 리랭커에 "예산을 풀었다"는 안내가 없으면 추천 0개, 있으면 3개 |
-| [dspy_rewriter.py](src/extras/dspy_rewriter.py) | 질의 변환을 DSPy로 선언하고 `BootstrapFewShot`으로 최적화 | 점수가 오르지 않음(기본 실행이 항상 실패해 쓸 예시가 없음) |
-| [fastmcp_server.py](src/extras/fastmcp_server.py) | 검색·추천을 MCP 툴 2개로 노출 | 툴 호출과 stdio 서버 접속 동작. **Claude Code 연결은 해 보지 못함** |
-| [mem0_memory.py](src/extras/mem0_memory.py) | 대화에서 사용자별 선호를 뽑아 저장·검색 | 저장, 검색, `user_id` 격리 동작 |
+| [dspy_rewriter.py](src/extras/dspy_rewriter.py)             | 질의 변환을 DSPy로 선언하고 `BootstrapFewShot`으로 최적화  | 점수가 오르지 않음(기본 실행이 항상 실패해 쓸 예시가 없음)                      |
+| [fastmcp_server.py](src/extras/fastmcp_server.py)           | 검색·추천을 MCP 툴 2개로 노출                              | 툴 호출과 stdio 서버 접속 동작. **Claude Code 연결은 해 보지 못함**             |
+| [mem0_memory.py](src/extras/mem0_memory.py)                 | 대화에서 사용자별 선호를 뽑아 저장·검색                    | 저장, 검색, `user_id` 격리 동작                                                 |
 
 실행은 `extras` 의존성 그룹을 설치한 뒤 `src`에서 합니다. (기본 `uv sync`에는 이 그룹이 들어 있지 않습니다. LangGraph는 LangChain이 이미 포함해서 그룹이 필요 없습니다.)
 
