@@ -76,7 +76,7 @@ uv run uvicorn main:app --reload
 
 ### 출처 기반 답변 — `/v1/chatbot/ask`
 
-인사팀 문서에서 `10:00`~`16:00`을 찾아 답하고, 실제 인용한 청크 1건만 출처로 반환합니다.
+인사팀 문서에서 `10:00`–`16:00`을 찾아 답하고, 실제 인용한 청크 1건만 출처로 반환합니다.
 
 ![출처가 달린 답변](../../docs/images/ask-found.png)
 
@@ -88,7 +88,7 @@ uv run uvicorn main:app --reload
 
 | 요청 | 결과 |
 |---|---|
-| 기본 질문(재택근무 코어타임), 부서 `인사팀` | 답변에 `10:00`~`16:00`과 `[1]`, `citations` 1건, `retrieved_count` 1 |
+| 기본 질문(재택근무 코어타임), 부서 `인사팀` | 답변에 `10:00`–`16:00`과 `[1]`, `citations` 1건, `retrieved_count` 1 |
 | VPN 질문, 부서 `인사팀` | 고별 문구, `citations: []`, `retrieved_count` 0 |
 | 같은 VPN 질문, 부서 `null` | VPN 사용 안내와 `[1]`, 출처 `security_guide_2026`(보안팀) |
 | 규정과 무관한 질문(점심 메뉴) | 고별 문구, `citations: []` |
