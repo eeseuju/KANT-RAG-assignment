@@ -1,7 +1,7 @@
 from dotenv import load_dotenv
 
 # langfuse는 환경변수를 import 시점에 읽으므로 미리 불러오기
-load_dotenv
+load_dotenv()
 
 
 from langchain_core.output_parsers import StrOutputParser
